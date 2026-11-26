@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -14,7 +14,7 @@ class AdminBatchScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBg,
-      appBar: AppBar(title: const Text('Kelola Batch')),
+      appBar: AppTheme.buildAppBar(title: 'Kelola Batch'),
       body: Builder(builder: (context) {
         if (state.isLoading && state.batches.isEmpty) {
           return const Center(child: CircularProgressIndicator());

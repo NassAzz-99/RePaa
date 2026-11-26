@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -114,7 +114,7 @@ class _AdminReservationScreenState
       content = LayoutBuilder(
         builder: (context, constraints) {
           if (constraints.maxWidth < 700) {
-            // ── Mobile View (< 700px): Card List (label: nilai) ───
+            // â”€â”€ Mobile View (< 700px): Card List (label: nilai) â”€â”€â”€
             return RefreshIndicator(
               onRefresh: () => ref.read(adminReservationProvider.notifier).load(),
               child: ListView.builder(
@@ -127,7 +127,7 @@ class _AdminReservationScreenState
               ),
             );
           } else {
-            // ── Desktop View (>= 700px): Tabel Lebar DataTable (tetap) ─
+            // â”€â”€ Desktop View (>= 700px): Tabel Lebar DataTable (tetap) â”€
             return RefreshIndicator(
               onRefresh: () => ref.read(adminReservationProvider.notifier).load(),
               child: SingleChildScrollView(
@@ -171,7 +171,7 @@ class _AdminReservationScreenState
                                   Text(r.vehicle.type, style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
                                 ],
                               )),
-                              DataCell(Text('${r.reservationDate} · ${r.batch.name} (${r.batch.startTime}–${r.batch.endTime})')),
+                              DataCell(Text('${r.reservationDate} آ· ${r.batch.name} (${r.batch.startTime}â€“${r.batch.endTime})')),
                               DataCell(Text(r.purpose.length > 25 ? '${r.purpose.substring(0, 25)}...' : r.purpose)),
                               DataCell(_StatusBadge(status: r.status)),
                               DataCell(_buildAdminTableActionButtons(r)),
@@ -191,8 +191,8 @@ class _AdminReservationScreenState
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBg,
-      appBar: AppBar(
-        title: const Text('Kelola Reservasi'),
+      appBar: AppTheme.buildAppBar(
+        title: 'Kelola Reservasi',
         actions: [
           Stack(
             alignment: Alignment.center,
@@ -233,7 +233,7 @@ class _AdminReservationScreenState
     );
   }
 
-  // ── Banner Filter Aktif ───────────────────────────────────
+  // â”€â”€ Banner Filter Aktif â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Widget _buildActiveFilterBanner(AdminReservationFilter filter) {
     return Container(
       width: double.infinity,
@@ -262,7 +262,7 @@ class _AdminReservationScreenState
     );
   }
 
-  // ── Card Widget untuk Mobile Sesuai Bagian 2 (Format label: nilai) ──
+  // â”€â”€ Card Widget untuk Mobile Sesuai Bagian 2 (Format label: nilai) â”€â”€
   Widget _buildAdminMobileCard(ReservationModel r) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -287,7 +287,7 @@ class _AdminReservationScreenState
             const SizedBox(height: 8),
             _AdminLabelValueRow(
               label: 'Tanggal dan Batch',
-              value: '${r.reservationDate} · ${r.batch.name} (${r.batch.startTime}–${r.batch.endTime})',
+              value: '${r.reservationDate} آ· ${r.batch.name} (${r.batch.startTime}â€“${r.batch.endTime})',
             ),
             const SizedBox(height: 8),
             _AdminLabelValueRow(label: 'Jenis Kebutuhan', value: r.purpose),
@@ -400,7 +400,7 @@ class _AdminReservationScreenState
     );
   }
 
-  // ── Tombol Aksi Tabel Desktop ─────────────────────────────
+  // â”€â”€ Tombol Aksi Tabel Desktop â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Widget _buildAdminTableActionButtons(ReservationModel r) {
     if (r.isPending) {
       return Row(
@@ -448,7 +448,7 @@ class _AdminReservationScreenState
     return const SizedBox.shrink();
   }
 
-  // ── Dialog Tolak dengan Validasi Min 5 Karakter & Anti Double Click ──
+  // â”€â”€ Dialog Tolak dengan Validasi Min 5 Karakter & Anti Double Click â”€â”€
   Future<void> _showRejectDialog(int id) async {
     final ctrl = TextEditingController();
     bool isSubmitting = false;
@@ -534,7 +534,7 @@ class _AdminReservationScreenState
     ctrl.dispose();
   }
 
-  // ── Filter BottomSheet ────────────────────────────────────
+  // â”€â”€ Filter BottomSheet â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   void _showFilterSheet(BuildContext context, AdminReservationFilter current) {
     String? status = current.status;
     String? date = current.date;

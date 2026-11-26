@@ -1,5 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -16,7 +15,7 @@ class AdminVehicleScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBg,
-      appBar: AppBar(title: const Text('Kelola Kendaraan')),
+      appBar: AppTheme.buildAppBar(title: 'Kelola Kendaraan'),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/admin/kelola/kendaraan/form'),
         icon: const Icon(Icons.add),
@@ -117,12 +116,12 @@ class _VehicleCard extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: v.photoUrl != null
-                ? CachedNetworkImage(
-                    imageUrl: v.photoUrl!,
+                ? Image.network(
+                    v.photoUrl!,
                     width: 64,
                     height: 64,
                     fit: BoxFit.cover,
-                    errorWidget: (ctx, url, err) => _PhotoPlaceholder(),
+                    errorBuilder: (ctx, err, stack) => _PhotoPlaceholder(),
                   )
                 : _PhotoPlaceholder(),
           ),

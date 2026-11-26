@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/validators.dart';
+import '../../../../core/widgets/glass_card.dart';
 import '../providers/auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -41,46 +41,81 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final authState = ref.watch(authProvider);
 
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: AppTheme.primaryGradient),
+      body: SignatureBackground(
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
-                child: _GlassCard(
+                child: GlassCard(
+                  padding: const EdgeInsets.all(28),
                   child: Form(
                     key: _formKey,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // ── Logo & Judul ──────────────────────────
+                        // ── Logo & Badge ──────────────────────────
                         Center(
                           child: Container(
                             width: 64,
                             height: 64,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(16),
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  AppTheme.skyAccent.withValues(alpha: 0.30),
+                                  Colors.white.withValues(alpha: 0.10),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(18),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.3),
+                                color: AppTheme.skyAccent.withValues(alpha: 0.50),
+                                width: 1.2,
                               ),
                             ),
                             child: const Icon(
                               Icons.local_shipping_rounded,
-                              size: 36,
+                              size: 34,
                               color: Colors.white,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
+                        Center(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.92),
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.12),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Text(
+                              'PAA FLEET SYSTEM',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.2,
+                                color: AppTheme.primaryVariant,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
                         Center(
                           child: Text(
-                            'Sistem Reservasi PAA',
+                            'Masuk ke Akun',
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 20,
+                              fontSize: 22,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
                             ),
@@ -90,14 +125,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         const SizedBox(height: 4),
                         Center(
                           child: Text(
-                            'Peralatan Angkat & Angkut',
+                            'Reservasi Peralatan Angkat & Angkut',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
-                              color: Colors.white.withValues(alpha: 0.7),
+                              color: Colors.white.withValues(alpha: 0.72),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 26),
 
                         // ── Error Banner ──────────────────────────
                         if (authState.status == AuthStatus.error &&
@@ -143,8 +178,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ElevatedButton(
                           onPressed: authState.isLoading ? null : _submit,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: AppTheme.primaryColor,
+                            backgroundColor: AppTheme.skyAccent,
+                            foregroundColor: AppTheme.primaryVariant,
+                            elevation: 0,
                           ),
                           child: authState.isLoading
                               ? const SizedBox(
@@ -152,10 +188,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   width: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: AppTheme.primaryColor,
+                                    color: AppTheme.primaryVariant,
                                   ),
                                 )
-                              : const Text('Masuk'),
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      'Masuk',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    const Icon(Icons.arrow_forward_rounded,
+                                        size: 18),
+                                  ],
+                                ),
                         ),
                         const SizedBox(height: 16),
 
@@ -166,7 +216,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             Text(
                               'Belum punya akun?',
                               style: GoogleFonts.plusJakartaSans(
-                                color: Colors.white.withValues(alpha: 0.7),
+                                color: Colors.white.withValues(alpha: 0.72),
                                 fontSize: 13,
                               ),
                             ),
@@ -175,8 +225,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               child: Text(
                                 'Daftar di sini',
                                 style: GoogleFonts.plusJakartaSans(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.skyAccent,
+                                  fontWeight: FontWeight.w700,
                                   fontSize: 13,
                                 ),
                               ),
@@ -196,34 +246,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-// ── Glass Card ───────────────────────────────────────────────────────────────
-class _GlassCard extends StatelessWidget {
-  final Widget child;
-  const _GlassCard({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: const EdgeInsets.all(28),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.2),
-              width: 1,
-            ),
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
 // ── Error Banner ─────────────────────────────────────────────────────────────
 class _ErrorBanner extends StatelessWidget {
   final String message;
@@ -235,8 +257,8 @@ class _ErrorBanner extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppTheme.dangerColor.withValues(alpha: 0.15),
-        border: Border.all(color: AppTheme.dangerColor.withValues(alpha: 0.5)),
+        color: AppTheme.dangerColor.withValues(alpha: 0.22),
+        border: Border.all(color: AppTheme.dangerColor.withValues(alpha: 0.65)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(

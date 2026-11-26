@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -109,7 +109,7 @@ class _ReservationHistoryScreenState
       content = LayoutBuilder(
         builder: (context, constraints) {
           if (constraints.maxWidth < 700) {
-            // ── Mobile View (< 700px): Card List (label: nilai) ───
+            // â”€â”€ Mobile View (< 700px): Card List (label: nilai) â”€â”€â”€
             return RefreshIndicator(
               onRefresh: () => ref.read(reservationListProvider.notifier).load(),
               child: ListView.builder(
@@ -122,7 +122,7 @@ class _ReservationHistoryScreenState
               ),
             );
           } else {
-            // ── Desktop View (>= 700px): Tabel Lebar DataTable (tetap) ─
+            // â”€â”€ Desktop View (>= 700px): Tabel Lebar DataTable (tetap) â”€
             return RefreshIndicator(
               onRefresh: () => ref.read(reservationListProvider.notifier).load(),
               child: SingleChildScrollView(
@@ -151,7 +151,7 @@ class _ReservationHistoryScreenState
                           return DataRow(
                             cells: [
                               DataCell(Text(r.reservationDate)),
-                              DataCell(Text('${r.batch.name} (${r.batch.startTime}–${r.batch.endTime})')),
+                              DataCell(Text('${r.batch.name} (${r.batch.startTime}â€“${r.batch.endTime})')),
                               DataCell(Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -181,8 +181,8 @@ class _ReservationHistoryScreenState
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBg,
-      appBar: AppBar(
-        title: const Text('Riwayat Reservasi'),
+      appBar: AppTheme.buildAppBar(
+        title: 'Riwayat Reservasi',
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -199,7 +199,7 @@ class _ReservationHistoryScreenState
     );
   }
 
-  // ── Card Widget untuk Mobile Sesuai Bagian 6 (Format label: nilai) ──
+  // â”€â”€ Card Widget untuk Mobile Sesuai Bagian 6 (Format label: nilai) â”€â”€
   Widget _buildUserMobileCard(ReservationModel r) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -214,7 +214,7 @@ class _ReservationHistoryScreenState
             const SizedBox(height: 8),
             _LabelValueRow(
               label: 'Batch',
-              value: '${r.batch.name} (${r.batch.startTime}–${r.batch.endTime})',
+              value: '${r.batch.name} (${r.batch.startTime}â€“${r.batch.endTime})',
             ),
             const SizedBox(height: 8),
             _LabelValueRow(
@@ -301,7 +301,7 @@ class _ReservationHistoryScreenState
     );
   }
 
-  // ── Tombol Aksi Tabel Desktop ─────────────────────────────
+  // â”€â”€ Tombol Aksi Tabel Desktop â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Widget _buildUserTableActionButtons(ReservationModel r) {
     if (r.isPending) {
       return OutlinedButton.icon(

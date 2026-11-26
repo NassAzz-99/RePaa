@@ -1,11 +1,11 @@
-import 'package:dio/dio.dart';
+﻿import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/theme/app_theme.dart';
 
-// ── Model ─────────────────────────────────────────────────
+// â”€â”€ Model â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 class NotificationModel {
   final int id;
@@ -44,7 +44,7 @@ class NotificationModel {
   }
 }
 
-// ── Helper Formatter ──────────────────────────────────────
+// â”€â”€ Helper Formatter â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 String formatNotificationTime(String? rawIso) {
   if (rawIso == null || rawIso.isEmpty) return '';
@@ -61,7 +61,7 @@ String formatNotificationTime(String? rawIso) {
   }
 }
 
-// ── Provider ──────────────────────────────────────────────
+// â”€â”€ Provider â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 class NotificationState {
   final bool isLoading;
@@ -160,7 +160,7 @@ final notificationProvider =
   return NotificationNotifier(ref.watch(dioProvider));
 });
 
-// ── Screen ────────────────────────────────────────────────
+// â”€â”€ Screen â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /// Halaman Notifikasi.
 /// Sesuai spesifikasi FIX_STRUK_DAN_NOTIFIKASI.md:
@@ -314,8 +314,8 @@ class NotificationScreen extends ConsumerWidget {
     final state = ref.watch(notificationProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Notifikasi'),
+      appBar: AppTheme.buildAppBar(
+        title: 'Notifikasi',
         actions: [
           if (state.unreadCount > 0)
             TextButton(
@@ -468,7 +468,7 @@ class _NotifTile extends StatelessWidget {
   }
 }
 
-// ── Badge Lonceng (dipakai di AppBar dashboard) ───────────
+// â”€â”€ Badge Lonceng (dipakai di AppBar dashboard) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /// Widget ikon lonceng + badge unread count.
 /// Diletakkan di AppBar actions dashboard.

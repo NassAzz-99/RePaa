@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
@@ -58,20 +60,28 @@ class AdminVehicleNotifier extends StateNotifier<AdminVehicleState> {
     required String name,
     required String type,
     required String status,
-    String? photoPath,
+    Uint8List? photoBytes,
+    String? photoName,
   }) async {
     try {
       if (id == null) {
         final v = await _repo.create(
-            name: name, type: type, status: status, photoPath: photoPath);
+          name: name,
+          type: type,
+          status: status,
+          photoBytes: photoBytes,
+          photoName: photoName,
+        );
         state = state.copyWith(vehicles: [...state.vehicles, v]);
       } else {
         final v = await _repo.update(
-            id: id,
-            name: name,
-            type: type,
-            status: status,
-            photoPath: photoPath);
+          id: id,
+          name: name,
+          type: type,
+          status: status,
+          photoBytes: photoBytes,
+          photoName: photoName,
+        );
         state = state.copyWith(
           vehicles: state.vehicles.map((x) => x.id == id ? v : x).toList(),
         );

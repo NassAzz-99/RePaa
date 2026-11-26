@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -104,7 +104,7 @@ class _ReservationFormScreenState
     // Jika sukses, tampilkan struk pengajuan
     if (formState.isSuccess && formState.createdReservation != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Permohonan Diajukan')),
+        appBar: AppTheme.buildAppBar(title: 'Permohonan Diajukan'),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -167,9 +167,15 @@ class _ReservationFormScreenState
       );
     }
 
+    final step1Done = _selectedDate != null && formState.selectedBatch != null;
+    final step2Done = formState.selectedVehicle != null;
+    final step3Done = _workUnitCtrl.text.trim().isNotEmpty &&
+        _purposeCtrl.text.trim().length >= 5;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Form Reservasi'),
+      backgroundColor: AppTheme.scaffoldBg,
+      appBar: AppTheme.buildAppBar(
+        title: 'Form Reservasi',
         actions: [
           IconButton(
             icon: const Icon(Icons.history_outlined),
@@ -179,197 +185,492 @@ class _ReservationFormScreenState
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Info kendaraan pre-selected dari dashboard
-              if (widget.preSelectedVehicleId != null)
-                _InfoBanner(
-                  message:
-                      'Kendaraan dari dashboard sudah dipilih. Cukup pilih tanggal dan batch.',
-                ),
-
-              // Error banner
-              if (formState.errorMessage != null)
-                _ErrorBanner(message: formState.errorMessage!),
-
-              // ── Tanggal ───────────────────────────────
-              const _SectionLabel('Tanggal Reservasi'),
-              InkWell(
-                onTap: _pickDate,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade400),
-                    borderRadius: BorderRadius.circular(8),
-                    color: Colors.white,
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ── Banner Progres Langkah ──────────────────────────────
+                  _StepProgressBanner(
+                    step1Done: step1Done,
+                    step2Done: step2Done,
+                    step3Done: step3Done,
                   ),
-                  child: Row(
+                  const SizedBox(height: 16),
+
+                  // Info kendaraan pre-selected dari dashboard
+                  if (widget.preSelectedVehicleId != null)
+                    const _InfoBanner(
+                      message:
+                          'Kendaraan dari dashboard sudah dipilih. Cukup pilih tanggal dan batch.',
+                    ),
+
+                  // Error banner
+                  if (formState.errorMessage != null)
+                    _ErrorBanner(message: formState.errorMessage!),
+
+                  // ── Kartu 1: Waktu & Armada ─────────────────────────────
+                  _FormGroupCard(
+                    icon: Icons.event_available_rounded,
+                    title: 'Waktu & Armada',
+                    subtitle: 'Tentukan jadwal dan unit kendaraan',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Tanggal
+                        const _SectionLabel('Tanggal Reservasi'),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: _pickDate,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 14),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: _selectedDate != null
+                                    ? AppTheme.accentColor
+                                    : const Color(0xFFCBD5E1),
+                                width: _selectedDate != null ? 1.5 : 1,
+                              ),
+                              borderRadius: BorderRadius.circular(10),
+                              color: Colors.white,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.calendar_today_outlined,
+                                  color: _selectedDate != null
+                                      ? AppTheme.accentColor
+                                      : AppTheme.textSecondary,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    _selectedDate != null
+                                        ? _displayDate(_selectedDate!)
+                                        : 'Pilih tanggal reservasi',
+                                    style: TextStyle(
+                                      color: _selectedDate != null
+                                          ? AppTheme.textPrimary
+                                          : AppTheme.textSecondary,
+                                      fontWeight: _selectedDate != null
+                                          ? FontWeight.w500
+                                          : FontWeight.normal,
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  color: _selectedDate != null
+                                      ? AppTheme.accentColor
+                                      : AppTheme.textSecondary,
+                                  size: 20,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Batch
+                        const _SectionLabel('Batch / Waktu'),
+                        DropdownButtonFormField<int>(
+                          initialValue: formState.selectedBatch?.id,
+                          isExpanded: true,
+                          menuMaxHeight: 240,
+                          hint: Text(
+                            _selectedDate == null
+                                ? 'Pilih tanggal dulu'
+                                : 'Pilih batch',
+                          ),
+                          items: formState.batches
+                              .map(
+                                (b) => DropdownMenuItem(
+                                  value: b.id,
+                                  child: Text(b.displayLabel),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: _selectedDate == null
+                              ? null
+                              : (id) {
+                                  final batch = formState.batches
+                                      .firstWhere((b) => b.id == id);
+                                  ref
+                                      .read(reservationFormProvider.notifier)
+                                      .setBatch(batch);
+                                },
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: _selectedDate == null
+                                ? const Color(0xFFF8FAFC)
+                                : Colors.white,
+                            prefixIcon: Icon(
+                              Icons.schedule_rounded,
+                              color: formState.selectedBatch != null
+                                  ? AppTheme.accentColor
+                                  : AppTheme.textSecondary,
+                            ),
+                          ),
+                          validator: (v) =>
+                              v == null ? 'Batch wajib dipilih.' : null,
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Kendaraan
+                        const _SectionLabel('Kendaraan'),
+                        DropdownButtonFormField<int>(
+                          initialValue: formState.selectedVehicle?.id,
+                          hint: Text(
+                            formState.selectedBatch == null
+                                ? 'Pilih batch dulu'
+                                : formState.availableVehicles.isEmpty
+                                    ? 'Tidak ada kendaraan tersedia'
+                                    : 'Pilih kendaraan',
+                          ),
+                          menuMaxHeight: 240,
+                          isExpanded: true,
+                          items: formState.availableVehicles
+                              .map(
+                                (v) => DropdownMenuItem(
+                                  value: v.id,
+                                  child: Text(v.name),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: formState.selectedBatch == null
+                              ? null
+                              : (id) {
+                                  final vehicle = formState.availableVehicles
+                                      .firstWhere((v) => v.id == id);
+                                  ref
+                                      .read(reservationFormProvider.notifier)
+                                      .setVehicle(vehicle);
+                                },
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: formState.selectedBatch == null
+                                ? const Color(0xFFF8FAFC)
+                                : Colors.white,
+                            prefixIcon: Icon(
+                              Icons.local_shipping_outlined,
+                              color: formState.selectedVehicle != null
+                                  ? AppTheme.accentColor
+                                  : AppTheme.textSecondary,
+                            ),
+                          ),
+                          validator: (v) =>
+                              v == null ? 'Kendaraan wajib dipilih.' : null,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // ── Kartu 2: Detail Kebutuhan ───────────────────────────
+                  _FormGroupCard(
+                    icon: Icons.description_outlined,
+                    title: 'Detail Kebutuhan',
+                    subtitle: 'Informasi unit kerja dan keperluan',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Unit Kerja (autocomplete)
+                        const _SectionLabel('Unit Kerja'),
+                        Autocomplete<String>(
+                          optionsBuilder: (textEditingValue) async {
+                            if (textEditingValue.text.length < 2) return [];
+                            await ref
+                                .read(reservationFormProvider.notifier)
+                                .searchWorkUnits(textEditingValue.text);
+                            return ref
+                                .read(reservationFormProvider)
+                                .workUnitSuggestions;
+                          },
+                          onSelected: (value) {
+                            setState(() => _workUnitCtrl.text = value);
+                          },
+                          fieldViewBuilder: (context, controller, focusNode,
+                              onFieldSubmitted) {
+                            return TextFormField(
+                              controller: controller,
+                              focusNode: focusNode,
+                              decoration: InputDecoration(
+                                hintText: 'Ketik unit kerja...',
+                                prefixIcon: Icon(
+                                  Icons.business_outlined,
+                                  color: _workUnitCtrl.text.trim().isNotEmpty
+                                      ? AppTheme.accentColor
+                                      : AppTheme.textSecondary,
+                                ),
+                              ),
+                              validator: (v) =>
+                                  Validators.required(v, 'Unit kerja'),
+                              onChanged: (val) =>
+                                  setState(() => _workUnitCtrl.text = val),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Jenis Kebutuhan
+                        const _SectionLabel('Jenis Kebutuhan'),
+                        TextFormField(
+                          controller: _purposeCtrl,
+                          maxLines: 4,
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(
+                            hintText: 'Deskripsikan jenis kebutuhan...',
+                            alignLabelWithHint: true,
+                          ),
+                          validator: (v) =>
+                              Validators.minLength(v, 5, 'Jenis kebutuhan'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+
+                  // ── Tombol Aksi ─────────────────────────────────────────
+                  Row(
                     children: [
-                      const Icon(Icons.calendar_today_outlined,
-                          color: AppTheme.textSecondary, size: 20),
-                      const SizedBox(width: 10),
-                      Text(
-                        _selectedDate != null
-                            ? _displayDate(_selectedDate!)
-                            : 'Pilih tanggal',
-                        style: TextStyle(
-                          color: _selectedDate != null
-                              ? AppTheme.textPrimary
-                              : AppTheme.textSecondary,
+                      Expanded(
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(48),
+                            backgroundColor: Colors.white,
+                          ),
+                          onPressed: () => context.go('/home'),
+                          child: const Text('Batal'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 2,
+                        child: ElevatedButton.icon(
+                          onPressed: formState.isSubmitting ? null : _submit,
+                          icon: formState.isSubmitting
+                              ? const SizedBox(
+                                  height: 18,
+                                  width: 18,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2, color: Colors.white),
+                                )
+                              : const Icon(Icons.send_rounded, size: 18),
+                          label: Text(
+                            formState.isSubmitting
+                                ? 'Mengajukan...'
+                                : 'Ajukan Reservasi',
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // ── Batch ─────────────────────────────────
-              const _SectionLabel('Batch / Waktu'),
-              DropdownButtonFormField<int>(
-                initialValue: formState.selectedBatch?.id,
-                hint: const Text('Pilih batch'),
-                items: formState.batches
-                    .map(
-                      (b) => DropdownMenuItem(
-                        value: b.id,
-                        child: Text(b.displayLabel),
-                      ),
-                    )
-                    .toList(),
-                onChanged: _selectedDate == null
-                    ? null
-                    : (id) {
-                        final batch = formState.batches
-                            .firstWhere((b) => b.id == id);
-                        ref
-                            .read(reservationFormProvider.notifier)
-                            .setBatch(batch);
-                      },
-                decoration: InputDecoration(
-                  hintText: _selectedDate == null
-                      ? 'Pilih tanggal dulu'
-                      : 'Pilih batch',
-                ),
-                validator: (v) =>
-                    v == null ? 'Batch wajib dipilih.' : null,
-              ),
-              const SizedBox(height: 16),
-
-              // ── Kendaraan ─────────────────────────────
-              const _SectionLabel('Kendaraan'),
-              DropdownButtonFormField<int>(
-                initialValue: formState.selectedVehicle?.id,
-                hint: const Text('Pilih kendaraan'),
-                items: formState.availableVehicles
-                    .map(
-                      (v) => DropdownMenuItem(
-                        value: v.id,
-                        child: Text(v.name),
-                      ),
-                    )
-                    .toList(),
-                onChanged: formState.selectedBatch == null
-                    ? null
-                    : (id) {
-                        final vehicle = formState.availableVehicles
-                            .firstWhere((v) => v.id == id);
-                        ref
-                            .read(reservationFormProvider.notifier)
-                            .setVehicle(vehicle);
-                      },
-                decoration: InputDecoration(
-                  hintText: formState.selectedBatch == null
-                      ? 'Pilih batch dulu'
-                      : formState.availableVehicles.isEmpty
-                          ? 'Tidak ada kendaraan tersedia'
-                          : 'Pilih kendaraan',
-                ),
-                validator: (v) =>
-                    v == null ? 'Kendaraan wajib dipilih.' : null,
-              ),
-              const SizedBox(height: 16),
-
-              // ── Unit Kerja (autocomplete) ─────────────
-              const _SectionLabel('Unit Kerja'),
-              Autocomplete<String>(
-                optionsBuilder: (textEditingValue) async {
-                  if (textEditingValue.text.length < 2) return [];
-                  await ref
-                      .read(reservationFormProvider.notifier)
-                      .searchWorkUnits(textEditingValue.text);
-                  return ref.read(reservationFormProvider).workUnitSuggestions;
-                },
-                onSelected: (value) {
-                  _workUnitCtrl.text = value;
-                },
-                fieldViewBuilder:
-                    (context, controller, focusNode, onFieldSubmitted) {
-                  _workUnitCtrl.addListener(() {});
-                  return TextFormField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    decoration: const InputDecoration(
-                      hintText: 'Ketik unit kerja...',
-                      prefixIcon: Icon(Icons.business_outlined),
-                    ),
-                    validator: (v) => Validators.required(v, 'Unit kerja'),
-                    onChanged: (val) => _workUnitCtrl.text = val,
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-
-              // ── Jenis Kebutuhan ───────────────────────
-              const _SectionLabel('Jenis Kebutuhan'),
-              TextFormField(
-                controller: _purposeCtrl,
-                maxLines: 4,
-                decoration: const InputDecoration(
-                  hintText: 'Deskripsikan jenis kebutuhan...',
-                  alignLabelWithHint: true,
-                ),
-                validator: (v) =>
-                    Validators.minLength(v, 5, 'Jenis kebutuhan'),
-              ),
-              const SizedBox(height: 24),
-
-              // ── Tombol ───────────────────────────────
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => context.go('/home'),
-                      child: const Text('Batal'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: ElevatedButton(
-                      onPressed:
-                          formState.isSubmitting ? null : _submit,
-                      child: formState.isSubmitting
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: Colors.white),
-                            )
-                          : const Text('Ajukan Reservasi'),
-                    ),
-                  ),
                 ],
               ),
-              const SizedBox(height: 24),
-            ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _StepProgressBanner extends StatelessWidget {
+  final bool step1Done;
+  final bool step2Done;
+  final bool step3Done;
+
+  const _StepProgressBanner({
+    required this.step1Done,
+    required this.step2Done,
+    required this.step3Done,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: AppTheme.primaryGradient,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Pengajuan Reservasi Armada',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Lengkapi 3 langkah di bawah untuk mengajukan permohonan.',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.78),
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              _StepPill(number: '1', label: 'Jadwal', isDone: step1Done),
+              _StepConnector(isDone: step1Done),
+              _StepPill(number: '2', label: 'Armada', isDone: step2Done),
+              _StepConnector(isDone: step2Done),
+              _StepPill(number: '3', label: 'Keperluan', isDone: step3Done),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StepPill extends StatelessWidget {
+  final String number;
+  final String label;
+  final bool isDone;
+
+  const _StepPill({
+    required this.number,
+    required this.label,
+    required this.isDone,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bgColor = isDone
+        ? AppTheme.skyAccent
+        : Colors.white.withValues(alpha: 0.14);
+    final fgColor = isDone ? AppTheme.primaryVariant : Colors.white;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDone
+              ? AppTheme.skyAccent
+              : Colors.white.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isDone ? Icons.check_circle_rounded : Icons.circle_outlined,
+            size: 14,
+            color: fgColor,
+          ),
+          const SizedBox(width: 5),
+          Text(
+            '$number. $label',
+            style: TextStyle(
+              color: fgColor,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StepConnector extends StatelessWidget {
+  final bool isDone;
+  const _StepConnector({required this.isDone});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        height: 2,
+        margin: const EdgeInsets.symmetric(horizontal: 6),
+        color: isDone
+            ? AppTheme.skyAccent
+            : Colors.white.withValues(alpha: 0.22),
+      ),
+    );
+  }
+}
+
+class _FormGroupCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Widget child;
+
+  const _FormGroupCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppTheme.accentColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: AppTheme.accentColor, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 14),
+            child: Divider(height: 1, color: Color(0xFFF1F5F9)),
+          ),
+          child,
+        ],
       ),
     );
   }

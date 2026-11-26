@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -12,7 +12,7 @@ class AdminManageScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBg,
-      appBar: AppBar(title: const Text('Kelola')),
+      appBar: AppTheme.buildAppBar(title: 'Kelola'),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

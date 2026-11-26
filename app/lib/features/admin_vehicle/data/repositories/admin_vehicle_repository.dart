@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,6 +10,13 @@ import '../models/vehicle_model.dart';
 class AdminVehicleRepository {
   final Dio _dio;
   AdminVehicleRepository(this._dio);
+
+  DioMediaType _imageMediaType(String? filename) {
+    final lower = (filename ?? '').toLowerCase();
+    if (lower.endsWith('.png')) return DioMediaType('image', 'png');
+    if (lower.endsWith('.webp')) return DioMediaType('image', 'webp');
+    return DioMediaType('image', 'jpeg');
+  }
 
   Future<List<VehicleModel>> getAll() async {
     try {
@@ -25,15 +34,20 @@ class AdminVehicleRepository {
     required String name,
     required String type,
     required String status,
-    String? photoPath,
+    Uint8List? photoBytes,
+    String? photoName,
   }) async {
     try {
       final formData = FormData.fromMap({
         'name': name,
         'type': type,
         'status': status,
-        if (photoPath != null)
-          'photo': await MultipartFile.fromFile(photoPath),
+        if (photoBytes != null)
+          'photo': MultipartFile.fromBytes(
+            photoBytes,
+            filename: photoName ?? 'vehicle.jpg',
+            contentType: _imageMediaType(photoName),
+          ),
       });
       final res = await _dio.post('/admin/vehicles', data: formData);
       return VehicleModel.fromJson(
@@ -48,15 +62,20 @@ class AdminVehicleRepository {
     required String name,
     required String type,
     required String status,
-    String? photoPath,
+    Uint8List? photoBytes,
+    String? photoName,
   }) async {
     try {
       final formData = FormData.fromMap({
         'name': name,
         'type': type,
         'status': status,
-        if (photoPath != null)
-          'photo': await MultipartFile.fromFile(photoPath),
+        if (photoBytes != null)
+          'photo': MultipartFile.fromBytes(
+            photoBytes,
+            filename: photoName ?? 'vehicle.jpg',
+            contentType: _imageMediaType(photoName),
+          ),
       });
       final res = await _dio.put('/admin/vehicles/$id', data: formData);
       return VehicleModel.fromJson(
@@ -79,4 +98,3 @@ final adminVehicleRepositoryProvider =
     Provider<AdminVehicleRepository>((ref) {
   return AdminVehicleRepository(ref.watch(dioProvider));
 });
-

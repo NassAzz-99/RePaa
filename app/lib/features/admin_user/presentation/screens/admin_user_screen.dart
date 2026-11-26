@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -16,8 +16,8 @@ class AdminUserScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBg,
-      appBar: AppBar(
-        title: const Text('Kelola Pengguna'),
+      appBar: AppTheme.buildAppBar(
+        title: 'Kelola Pengguna',
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -208,7 +208,7 @@ class _UserCard extends StatelessWidget {
                     ),
                   ]),
                   const SizedBox(height: 4),
-                  Text('${u.totalReservations} reservasi · Daftar: ${u.createdAt.split('T').first}',
+                  Text('${u.totalReservations} reservasi آ· Daftar: ${u.createdAt.split('T').first}',
                       style: const TextStyle(
                           fontSize: 11, color: AppTheme.textSecondary)),
                   if (!isSelf) ...[

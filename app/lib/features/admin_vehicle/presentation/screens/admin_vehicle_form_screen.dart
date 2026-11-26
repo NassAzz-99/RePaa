@@ -1,5 +1,4 @@
-import 'dart:io';
-
+﻿import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -24,7 +23,8 @@ class _AdminVehicleFormScreenState
   late final TextEditingController _nameCtrl;
   late final TextEditingController _typeCtrl;
   late String _status;
-  File? _pickedPhoto;
+  Uint8List? _photoBytes;
+  String? _photoName;
   bool _saving = false;
 
   @override
@@ -44,32 +44,34 @@ class _AdminVehicleFormScreenState
 
   Future<void> _pickPhoto() async {
     final picker = ImagePicker();
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(
-            leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Pilih dari Galeri'),
-            onTap: () => Navigator.pop(ctx, ImageSource.gallery),
-          ),
-          ListTile(
-            leading: const Icon(Icons.camera_alt_outlined),
-            title: const Text('Ambil Foto'),
-            onTap: () => Navigator.pop(ctx, ImageSource.camera),
-          ),
-        ]),
-      ),
-    );
-    if (source == null) return;
+    ImageSource? source = ImageSource.gallery;
+    if (!kIsWeb) {
+      source = await showModalBottomSheet<ImageSource>(
+        context: context,
+        builder: (ctx) => SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Pilih dari Galeri'),
+              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+            ),
+            ListTile(
+              leading: const Icon(Icons.camera_alt_outlined),
+              title: const Text('Ambil Foto'),
+              onTap: () => Navigator.pop(ctx, ImageSource.camera),
+            ),
+          ]),
+        ),
+      );
+      if (source == null) return;
+    }
 
     final picked =
         await picker.pickImage(source: source, imageQuality: 80, maxWidth: 1024);
     if (picked == null) return;
 
-    final file = File(picked.path);
-    final bytes = await file.length();
-    if (bytes > 3 * 1024 * 1024) {
+    final bytes = await picked.readAsBytes();
+    if (bytes.length > 3 * 1024 * 1024) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('Foto maksimal 3 MB.'),
@@ -77,7 +79,10 @@ class _AdminVehicleFormScreenState
       ));
       return;
     }
-    setState(() => _pickedPhoto = file);
+    setState(() {
+      _photoBytes = bytes;
+      _photoName = picked.name;
+    });
   }
 
   Future<void> _save() async {
@@ -88,7 +93,8 @@ class _AdminVehicleFormScreenState
           name: _nameCtrl.text.trim(),
           type: _typeCtrl.text.trim(),
           status: _status,
-          photoPath: _pickedPhoto?.path,
+          photoBytes: _photoBytes,
+          photoName: _photoName,
         );
     if (!mounted) return;
     setState(() => _saving = false);
@@ -107,8 +113,8 @@ class _AdminVehicleFormScreenState
   Widget build(BuildContext context) {
     final isEdit = widget.vehicle != null;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isEdit ? 'Edit Kendaraan' : 'Tambah Kendaraan'),
+      appBar: AppTheme.buildAppBar(
+        title: isEdit ? 'Edit Kendaraan' : 'Tambah Kendaraan',
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -117,7 +123,7 @@ class _AdminVehicleFormScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── Foto ─────────────────────────────────────
+              // â”€â”€ Foto â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
               Center(
                 child: GestureDetector(
                   onTap: _pickPhoto,
@@ -129,10 +135,10 @@ class _AdminVehicleFormScreenState
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: Colors.grey.shade300),
                     ),
-                    child: _pickedPhoto != null
+                    child: _photoBytes != null
                         ? ClipRRect(
                             borderRadius: BorderRadius.circular(11),
-                            child: Image.file(_pickedPhoto!,
+                            child: Image.memory(_photoBytes!,
                                 fit: BoxFit.cover),
                           )
                         : widget.vehicle?.photoUrl != null
@@ -167,7 +173,7 @@ class _AdminVehicleFormScreenState
               ),
               const SizedBox(height: 20),
 
-              // ── Nama ─────────────────────────────────────
+              // â”€â”€ Nama â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
               TextFormField(
                 controller: _nameCtrl,
                 decoration: const InputDecoration(
@@ -179,7 +185,7 @@ class _AdminVehicleFormScreenState
               ),
               const SizedBox(height: 14),
 
-              // ── Jenis ─────────────────────────────────────
+              // â”€â”€ Jenis â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
               TextFormField(
                 controller: _typeCtrl,
                 decoration: const InputDecoration(
@@ -191,7 +197,7 @@ class _AdminVehicleFormScreenState
               ),
               const SizedBox(height: 14),
 
-              // ── Status ────────────────────────────────────
+              // â”€â”€ Status â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
               DropdownButtonFormField<String>(
                 initialValue: _status,
                 decoration: const InputDecoration(
@@ -208,7 +214,7 @@ class _AdminVehicleFormScreenState
               ),
               const SizedBox(height: 28),
 
-              // ── Tombol ───────────────────────────────────
+              // â”€â”€ Tombol â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(

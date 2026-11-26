@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -27,19 +27,22 @@ class UserShell extends StatelessWidget {
     final selected = _selectedIndex(context);
     return Scaffold(
       body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selected,
-        onDestinationSelected: (i) => context.go(_tabs[i].path),
-        indicatorColor: AppTheme.primaryColor.withValues(alpha: 0.15),
-        destinations: _tabs
-            .map(
-              (t) => NavigationDestination(
-                icon: Icon(t.icon),
-                selectedIcon: Icon(t.activeIcon, color: AppTheme.primaryColor),
-                label: t.label,
-              ),
-            )
-            .toList(),
+      bottomNavigationBar: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        child: NavigationBar(
+          selectedIndex: selected,
+          onDestinationSelected: (i) => context.go(_tabs[i].path),
+          indicatorColor: AppTheme.primaryColor.withValues(alpha: 0.15),
+          destinations: _tabs
+              .map(
+                (t) => NavigationDestination(
+                  icon: Icon(t.icon),
+                  selectedIcon: Icon(t.activeIcon, color: AppTheme.primaryColor),
+                  label: t.label,
+                ),
+              )
+              .toList(),
+        ),
       ),
     );
   }

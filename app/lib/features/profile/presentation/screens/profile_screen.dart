@@ -1,4 +1,4 @@
-import 'package:dio/dio.dart';
+﻿import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +9,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
-// ── Repository (inline, tidak butuh file terpisah) ───────
+// â”€â”€ Repository (inline, tidak butuh file terpisah) â”€â”€â”€â”€â”€â”€â”€
 
 class _ProfileRepo {
   final Dio _dio;
@@ -29,7 +29,7 @@ class _ProfileRepo {
   }
 }
 
-// ── Screen ────────────────────────────────────────────────
+// â”€â”€ Screen â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /// Halaman Profil Pengguna.
 /// Spesifikasi (04_profil.md): Edit nama/email, ubah password, tombol Keluar.
@@ -144,7 +144,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       backgroundColor: AppTheme.scaffoldBg,
       body: CustomScrollView(
         slivers: [
-          // ── App Bar dengan Avatar ──────────────────────
+          // â”€â”€ App Bar dengan Avatar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
           SliverAppBar(
             expandedHeight: 200,
             pinned: true,
@@ -154,7 +154,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [AppTheme.primaryVariant, AppTheme.primaryColor],
+                    colors: [Color(0xFF0A1628), Color(0xFF1A3A5C), Color(0xFF1D5A8C)],
                   ),
                 ),
                 child: SafeArea(
@@ -189,7 +189,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          user?.role == 'admin' ? '👑 Admin' : '👤 Pengguna',
+                          user?.role == 'admin' ? 'Admin' : 'Pengguna',
                           style: const TextStyle(color: Colors.white, fontSize: 12),
                         ),
                       ),
@@ -205,9 +205,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             padding: const EdgeInsets.all(16),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                // ── Kartu Info Akun ──────────────────────
+                // â”€â”€ Kartu Info Akun â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                 _SectionCard(
-                  title: '✏️  Informasi Akun',
+                  title: 'Informasi Akun',
                   child: Form(
                     key: _profileFormKey,
                     child: Column(
@@ -248,9 +248,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
                 const SizedBox(height: 16),
 
-                // ── Kartu Ubah Password ──────────────────
+                // â”€â”€ Kartu Ubah Password â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                 _SectionCard(
-                  title: '🔑  Ubah Password',
+                  title: 'Ubah Password',
                   child: Form(
                     key: _passFormKey,
                     child: Column(
@@ -296,7 +296,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
                 const SizedBox(height: 16),
 
-                // ── Tombol Keluar ────────────────────────
+                // â”€â”€ Tombol Keluar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
@@ -320,7 +320,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 }
 
-// ── Shared Widgets ────────────────────────────────────────
+// â”€â”€ Shared Widgets â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 class _SectionCard extends StatelessWidget {
   final String title;
