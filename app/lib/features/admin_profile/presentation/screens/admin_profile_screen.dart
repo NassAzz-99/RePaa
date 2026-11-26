@@ -1,4 +1,4 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +10,7 @@ import '../../../admin_dashboard/data/models/dashboard_stat_model.dart';
 import '../../../admin_dashboard/presentation/providers/admin_dashboard_provider.dart';
 import '../../../auth/data/models/user_model.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../profile/presentation/widgets/profile_avatar_picker.dart';
 
 /// Halaman Profil Admin.
 /// Menampilkan info admin, statistik ringkas, shortcut kelola, dan tombol Keluar.
@@ -21,10 +22,6 @@ class AdminProfileScreen extends ConsumerWidget {
     final auth = ref.watch(authProvider);
     final user = auth.user;
     final dashState = ref.watch(adminDashboardProvider);
-
-    final initial = (user?.name.isNotEmpty == true)
-        ? user!.name[0].toUpperCase()
-        : 'A';
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBg,
@@ -50,26 +47,7 @@ class AdminProfileScreen extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const SizedBox(height: 12),
-                      // Avatar lingkaran inisial
-                      Container(
-                        width: 76,
-                        height: 76,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.2),
-                          border: Border.all(color: Colors.white, width: 2.5),
-                        ),
-                        child: Center(
-                          child: Text(
-                            initial,
-                            style: const TextStyle(
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
+                      const ProfileAvatarPicker(radius: 38),
                       const SizedBox(height: 10),
                       Text(
                         user?.name ?? 'Admin',
@@ -388,28 +366,58 @@ class _LogoutButtonState extends State<_LogoutButton> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
           children: [
-            Icon(Icons.logout, color: AppTheme.dangerColor),
-            SizedBox(width: 8),
-            Text('Keluar?'),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppTheme.dangerColor.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.logout_rounded,
+                  color: AppTheme.dangerColor, size: 20),
+            ),
+            const SizedBox(width: 12),
+            const Text(
+              'Keluar dari Akun?',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
           ],
         ),
         content: const Text(
-            'Anda akan keluar dari sesi admin ini.\nPastikan semua pekerjaan sudah tersimpan.'),
+          'Anda akan keluar dari sesi admin ini.\nPastikan semua pekerjaan sudah tersimpan.',
+          style: TextStyle(color: AppTheme.textSecondary, fontSize: 13.5),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.dangerColor,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Keluar'),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 44),
+                    foregroundColor: AppTheme.textPrimary,
+                    side: const BorderSide(color: Color(0xFFCBD5E1)),
+                  ),
+                  child: const Text('Batal'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(0, 44),
+                    backgroundColor: AppTheme.dangerColor,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: const Text('Keluar'),
+                ),
+              ),
+            ],
           ),
         ],
       ),

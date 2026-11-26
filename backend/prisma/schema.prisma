@@ -46,6 +46,7 @@ model User {
   email      String   @unique @db.VarChar(150)
   password   String   @db.VarChar(255)
   role       UserRole @default(user)
+  photo_path String?  @map("photo_path") @db.VarChar(255)
   is_active  Boolean  @default(true) @map("is_active")
   created_at DateTime @default(now()) @map("created_at") @db.Timestamptz
   updated_at DateTime @updatedAt @map("updated_at") @db.Timestamptz

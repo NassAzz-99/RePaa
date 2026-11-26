@@ -5,6 +5,7 @@ class UserModel {
   final String name;
   final String email;
   final String role;
+  final String? photoUrl;
   final bool isActive;
 
   const UserModel({
@@ -12,6 +13,7 @@ class UserModel {
     required this.name,
     required this.email,
     required this.role,
+    this.photoUrl,
     required this.isActive,
   });
 
@@ -21,6 +23,7 @@ class UserModel {
       name: json['name'] as String,
       email: json['email'] as String,
       role: json['role'] as String,
+      photoUrl: json['photo_url'] as String?,
       isActive: json['is_active'] as bool,
     );
   }
@@ -30,6 +33,7 @@ class UserModel {
         'name': name,
         'email': email,
         'role': role,
+        'photo_url': photoUrl,
         'is_active': isActive,
       };
 
@@ -40,6 +44,7 @@ class UserModel {
     String? name,
     String? email,
     String? role,
+    String? photoUrl,
     bool? isActive,
   }) {
     return UserModel(
@@ -47,6 +52,7 @@ class UserModel {
       name: name ?? this.name,
       email: email ?? this.email,
       role: role ?? this.role,
+      photoUrl: photoUrl ?? this.photoUrl,
       isActive: isActive ?? this.isActive,
     );
   }

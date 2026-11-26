@@ -25,7 +25,7 @@ export async function auth(req, res, next) {
   // Cek ke DB setiap request agar akun nonaktif langsung ditolak
   const user = await prisma.user.findUnique({
     where: { id: payload.sub },
-    select: { id: true, name: true, email: true, role: true, is_active: true },
+    select: { id: true, name: true, email: true, role: true, photo_path: true, is_active: true },
   }).catch(() => null);
 
   if (!user) {

@@ -2,7 +2,19 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import prisma from '../../lib/prisma.js';
 import { env } from '../../config/env.js';
+import { buildPhotoUrl } from '../../lib/date.js';
 import { sendSuccess, sendError } from '../../lib/response.js';
+
+function formatUser(user) {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    photo_url: buildPhotoUrl(user.photo_path, env.PUBLIC_URL),
+    is_active: user.is_active,
+  };
+}
 
 /** POST /api/auth/register */
 export async function register(req, res, next) {
@@ -66,13 +78,7 @@ export async function login(req, res, next) {
       message: 'Login berhasil.',
       data: {
         token,
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          is_active: user.is_active,
-        },
+        user: formatUser(user),
       },
     });
   } catch (err) {
@@ -90,12 +96,6 @@ export async function logout(_req, res) {
 export async function me(req, res) {
   return sendSuccess(res, {
     message: 'OK',
-    data: {
-      id: req.user.id,
-      name: req.user.name,
-      email: req.user.email,
-      role: req.user.role,
-      is_active: req.user.is_active,
-    },
+    data: formatUser(req.user),
   });
 }

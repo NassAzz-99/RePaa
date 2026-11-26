@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/user_model.dart';
@@ -119,6 +121,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final user = await _repo.me();
       state = state.copyWith(user: user);
     } catch (_) {}
+  }
+
+  Future<void> uploadPhoto(Uint8List bytes, String filename) async {
+    final updated = await _repo.uploadProfilePhoto(bytes, filename);
+    state = state.copyWith(user: updated);
   }
 
   void clearError() {

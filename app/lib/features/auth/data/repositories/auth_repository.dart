@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -80,6 +82,20 @@ class AuthRepository {
   Future<UserModel> me() async {
     try {
       final response = await _dio.get('/auth/me');
+      return UserModel.fromJson(response.data['data'] as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  // ── Upload Foto Profil ────────────────────────────────────
+
+  Future<UserModel> uploadProfilePhoto(Uint8List bytes, String filename) async {
+    try {
+      final formData = FormData.fromMap({
+        'photo': MultipartFile.fromBytes(bytes, filename: filename),
+      });
+      final response = await _dio.post('/profile/photo', data: formData);
       return UserModel.fromJson(response.data['data'] as Map<String, dynamic>);
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);

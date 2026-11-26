@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -519,14 +519,15 @@ class _StepProgressBanner extends StatelessWidget {
               fontSize: 12,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _StepPill(number: '1', label: 'Jadwal', isDone: step1Done),
+              _StepItem(number: '1', label: 'Jadwal', isDone: step1Done),
               _StepConnector(isDone: step1Done),
-              _StepPill(number: '2', label: 'Armada', isDone: step2Done),
+              _StepItem(number: '2', label: 'Armada', isDone: step2Done),
               _StepConnector(isDone: step2Done),
-              _StepPill(number: '3', label: 'Keperluan', isDone: step3Done),
+              _StepItem(number: '3', label: 'Keperluan', isDone: step3Done),
             ],
           ),
         ],
@@ -535,12 +536,12 @@ class _StepProgressBanner extends StatelessWidget {
   }
 }
 
-class _StepPill extends StatelessWidget {
+class _StepItem extends StatelessWidget {
   final String number;
   final String label;
   final bool isDone;
 
-  const _StepPill({
+  const _StepItem({
     required this.number,
     required this.label,
     required this.isDone,
@@ -553,36 +554,47 @@ class _StepPill extends StatelessWidget {
         : Colors.white.withValues(alpha: 0.14);
     final fgColor = isDone ? AppTheme.primaryVariant : Colors.white;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDone
-              ? AppTheme.skyAccent
-              : Colors.white.withValues(alpha: 0.25),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isDone ? Icons.check_circle_rounded : Icons.circle_outlined,
-            size: 14,
-            color: fgColor,
-          ),
-          const SizedBox(width: 5),
-          Text(
-            '$number. $label',
-            style: TextStyle(
-              color: fgColor,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            color: bgColor,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: isDone
+                  ? AppTheme.skyAccent
+                  : Colors.white.withValues(alpha: 0.35),
+              width: 1.5,
             ),
           ),
-        ],
-      ),
+          child: Center(
+            child: isDone
+                ? Icon(Icons.check_rounded, size: 16, color: fgColor)
+                : Text(
+                    number,
+                    style: TextStyle(
+                      color: fgColor,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          style: TextStyle(
+            color: isDone
+                ? AppTheme.skyAccent
+                : Colors.white.withValues(alpha: 0.85),
+            fontSize: 11.5,
+            fontWeight: isDone ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -596,10 +608,13 @@ class _StepConnector extends StatelessWidget {
     return Expanded(
       child: Container(
         height: 2,
-        margin: const EdgeInsets.symmetric(horizontal: 6),
-        color: isDone
-            ? AppTheme.skyAccent
-            : Colors.white.withValues(alpha: 0.22),
+        margin: const EdgeInsets.only(top: 13, left: 8, right: 8),
+        decoration: BoxDecoration(
+          color: isDone
+              ? AppTheme.skyAccent
+              : Colors.white.withValues(alpha: 0.25),
+          borderRadius: BorderRadius.circular(2),
+        ),
       ),
     );
   }
