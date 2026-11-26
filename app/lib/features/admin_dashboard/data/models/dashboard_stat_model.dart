@@ -57,16 +57,19 @@ class DashboardStatModel {
   });
 
   factory DashboardStatModel.fromJson(Map<String, dynamic> j) {
+    final summary = j['summary'] as Map<String, dynamic>? ?? j;
     final dist = (j['status_distribution'] as Map<String, dynamic>? ?? {})
         .map((k, v) => MapEntry(k, (v as num).toInt()));
     final pendingList = (j['pending_reservations'] as List? ?? [])
         .map((e) => PendingReservationItem.fromJson(e as Map<String, dynamic>))
         .toList();
     return DashboardStatModel(
-      pending: (j['pending'] as num? ?? 0).toInt(),
-      approved: (j['approved'] as num? ?? 0).toInt(),
-      availableVehicles: (j['available_vehicles'] as num? ?? 0).toInt(),
-      totalUsers: (j['total_users'] as num? ?? 0).toInt(),
+      pending: (summary['pending'] as num? ?? 0).toInt(),
+      approved: (summary['approved'] as num? ?? 0).toInt(),
+      availableVehicles:
+          (summary['vehicles_available'] ?? summary['available_vehicles'] as num? ?? 0)
+              .toInt(),
+      totalUsers: (summary['total_users'] as num? ?? 0).toInt(),
       statusDistribution: dist,
       pendingList: pendingList,
     );

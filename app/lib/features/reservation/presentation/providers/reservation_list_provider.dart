@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/reservation_model.dart';
 import '../../data/repositories/reservation_repository.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
 class ReservationListState {
   final bool isLoading;
@@ -64,5 +65,6 @@ class ReservationListNotifier
 final reservationListProvider =
     StateNotifierProvider<ReservationListNotifier, ReservationListState>(
         (ref) {
+  ref.watch(authProvider.select((s) => s.user?.id));
   return ReservationListNotifier(ref.watch(reservationRepositoryProvider));
 });

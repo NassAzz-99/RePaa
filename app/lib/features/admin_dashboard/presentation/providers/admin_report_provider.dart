@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/models/report_model.dart';
 import '../../data/repositories/admin_report_repository.dart';
 
@@ -75,5 +76,6 @@ class AdminReportNotifier extends StateNotifier<AdminReportState> {
 
 final adminReportProvider =
     StateNotifierProvider<AdminReportNotifier, AdminReportState>((ref) {
+  ref.watch(authProvider.select((s) => s.user?.id));
   return AdminReportNotifier(ref.watch(adminReportRepositoryProvider));
 });

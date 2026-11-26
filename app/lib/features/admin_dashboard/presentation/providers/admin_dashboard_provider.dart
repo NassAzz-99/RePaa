@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/models/dashboard_stat_model.dart';
 import '../../data/repositories/admin_dashboard_repository.dart';
 
@@ -64,6 +65,7 @@ class AdminDashboardNotifier extends StateNotifier<AdminDashboardState> {
 
 final adminDashboardProvider =
     StateNotifierProvider<AdminDashboardNotifier, AdminDashboardState>((ref) {
+  ref.watch(authProvider.select((s) => s.user?.id));
   return AdminDashboardNotifier(ref.watch(adminDashboardRepositoryProvider));
 });
 

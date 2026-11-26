@@ -380,41 +380,39 @@ class _ReservationFormScreenState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Unit Kerja (autocomplete)
-                        const _SectionLabel('Unit Kerja'),
-                        Autocomplete<String>(
-                          optionsBuilder: (textEditingValue) async {
-                            if (textEditingValue.text.length < 2) return [];
-                            await ref
-                                .read(reservationFormProvider.notifier)
-                                .searchWorkUnits(textEditingValue.text);
-                            return ref
-                                .read(reservationFormProvider)
-                                .workUnitSuggestions;
-                          },
-                          onSelected: (value) {
-                            setState(() => _workUnitCtrl.text = value);
-                          },
-                          fieldViewBuilder: (context, controller, focusNode,
-                              onFieldSubmitted) {
-                            return TextFormField(
-                              controller: controller,
-                              focusNode: focusNode,
-                              decoration: InputDecoration(
-                                hintText: 'Ketik unit kerja...',
-                                prefixIcon: Icon(
-                                  Icons.business_outlined,
-                                  color: _workUnitCtrl.text.trim().isNotEmpty
-                                      ? AppTheme.accentColor
-                                      : AppTheme.textSecondary,
+                        // Unit Kerja (Dropdown Divisi)
+                        const _SectionLabel('Unit Kerja / Divisi'),
+                        DropdownButtonFormField<String>(
+                          initialValue: formState.workUnitSuggestions
+                                  .contains(_workUnitCtrl.text)
+                              ? _workUnitCtrl.text
+                              : null,
+                          isExpanded: true,
+                          menuMaxHeight: 240,
+                          hint: const Text('Pilih divisi / unit kerja'),
+                          items: formState.workUnitSuggestions
+                              .map(
+                                (u) => DropdownMenuItem(
+                                  value: u,
+                                  child: Text(u),
                                 ),
-                              ),
-                              validator: (v) =>
-                                  Validators.required(v, 'Unit kerja'),
-                              onChanged: (val) =>
-                                  setState(() => _workUnitCtrl.text = val),
-                            );
+                              )
+                              .toList(),
+                          onChanged: (val) {
+                            if (val != null) {
+                              setState(() => _workUnitCtrl.text = val);
+                            }
                           },
+                          decoration: InputDecoration(
+                            prefixIcon: Icon(
+                              Icons.business_outlined,
+                              color: _workUnitCtrl.text.trim().isNotEmpty
+                                  ? AppTheme.accentColor
+                                  : AppTheme.textSecondary,
+                            ),
+                          ),
+                          validator: (v) =>
+                              Validators.required(v, 'Divisi / Unit kerja'),
                         ),
                         const SizedBox(height: 16),
 

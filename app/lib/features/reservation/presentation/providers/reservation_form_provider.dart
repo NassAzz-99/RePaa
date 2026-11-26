@@ -77,7 +77,7 @@ class ReservationFormNotifier extends StateNotifier<ReservationFormState> {
   int? _preSelectedVehicleId;
 
   ReservationFormNotifier(this._repo) : super(const ReservationFormState()) {
-    _loadBatches();
+    _loadInitial();
   }
 
   void setPreSelectedVehicleId(int? id) {
@@ -87,11 +87,18 @@ class ReservationFormNotifier extends StateNotifier<ReservationFormState> {
     }
   }
 
-  Future<void> _loadBatches() async {
+  Future<void> _loadInitial() async {
     state = state.copyWith(status: FormStatus.loading);
     try {
-      final batches = await _repo.getBatches();
-      state = state.copyWith(status: FormStatus.idle, batches: batches);
+      final results = await Future.wait([
+        _repo.getBatches(),
+        _repo.getWorkUnitSuggestions(''),
+      ]);
+      state = state.copyWith(
+        status: FormStatus.idle,
+        batches: results[0] as List<BatchModel>,
+        workUnitSuggestions: results[1] as List<String>,
+      );
     } on ApiException catch (e) {
       state = state.copyWith(status: FormStatus.error, errorMessage: e.message);
     }

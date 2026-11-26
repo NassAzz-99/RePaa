@@ -1,9 +1,10 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
 // â”€â”€ Model â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -92,8 +93,9 @@ class NotificationState {
 
 class NotificationNotifier extends StateNotifier<NotificationState> {
   final Dio _dio;
-  NotificationNotifier(this._dio) : super(const NotificationState()) {
-    load();
+  NotificationNotifier(this._dio, {bool autoLoad = true})
+      : super(const NotificationState()) {
+    if (autoLoad) load();
   }
 
   Future<void> load() async {
@@ -157,7 +159,11 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
 
 final notificationProvider =
     StateNotifierProvider<NotificationNotifier, NotificationState>((ref) {
-  return NotificationNotifier(ref.watch(dioProvider));
+  final userId = ref.watch(authProvider.select((s) => s.user?.id));
+  return NotificationNotifier(
+    ref.watch(dioProvider),
+    autoLoad: userId != null,
+  );
 });
 
 // â”€â”€ Screen â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
