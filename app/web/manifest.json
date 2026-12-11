@@ -1,11 +1,11 @@
 {
-    "name": "app",
-    "short_name": "app",
+    "name": "RePaa",
+    "short_name": "RePaa",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0A1628",
+    "theme_color": "#1A3A5C",
+    "description": "Aplikasi Reservasi Kendaraan Operasional PAA",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
