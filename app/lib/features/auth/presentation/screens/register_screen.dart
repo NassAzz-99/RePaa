@@ -65,28 +65,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       children: [
                         // ── Header ──────────────────────────────────
                         Center(
-                          child: Container(
-                            width: 58,
-                            height: 58,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  AppTheme.skyAccent.withValues(alpha: 0.30),
-                                  Colors.white.withValues(alpha: 0.10),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: AppTheme.skyAccent.withValues(alpha: 0.50),
-                                width: 1.2,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.person_add_rounded,
-                              size: 30,
-                              color: Colors.white,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: Image.asset(
+                              'assets/images/logo_repaa.png',
+                              width: 64,
+                              height: 64,
+                              fit: BoxFit.cover,
                             ),
                           ),
                         ),

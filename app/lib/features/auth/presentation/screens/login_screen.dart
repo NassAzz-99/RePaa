@@ -58,28 +58,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       children: [
                         // ── Logo & Badge ──────────────────────────
                         Center(
-                          child: Container(
-                            width: 64,
-                            height: 64,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  AppTheme.skyAccent.withValues(alpha: 0.30),
-                                  Colors.white.withValues(alpha: 0.10),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(
-                                color: AppTheme.skyAccent.withValues(alpha: 0.50),
-                                width: 1.2,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.local_shipping_rounded,
-                              size: 34,
-                              color: Colors.white,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(18),
+                            child: Image.asset(
+                              'assets/images/logo_repaa.png',
+                              width: 72,
+                              height: 72,
+                              fit: BoxFit.cover,
                             ),
                           ),
                         ),
