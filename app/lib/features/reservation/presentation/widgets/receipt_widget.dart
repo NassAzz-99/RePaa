@@ -266,15 +266,19 @@ class ReceiptWidget extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Center(
+      builder: (ctx) => Align(
+        alignment: Alignment.bottomCenter,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 550),
+          constraints: BoxConstraints(
+            maxWidth: 550,
+            maxHeight: MediaQuery.of(ctx).size.height * 0.9,
+          ),
           child: Container(
             decoration: const BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -282,17 +286,50 @@ class ReceiptWidget extends StatefulWidget {
                   Container(
                     width: 44,
                     height: 5,
-                    margin: const EdgeInsets.only(bottom: 12),
+                    margin: const EdgeInsets.only(bottom: 8),
                     decoration: BoxDecoration(
                       color: Colors.grey.shade300,
                       borderRadius: BorderRadius.circular(3),
                     ),
+                  ),
+                  Row(
+                    children: [
+                      const SizedBox(width: 4),
+                      const Text(
+                        'Detail Struk',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        icon: const Icon(Icons.close_rounded),
+                        tooltip: 'Tutup',
+                        color: AppTheme.textSecondary,
+                      ),
+                    ],
                   ),
                   ReceiptWidget(
                     reservation: reservation,
                     showUserEmail: showUserEmail,
                   ),
                   const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () => Navigator.pop(ctx),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                      label: const Text('Tutup'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                        foregroundColor: AppTheme.textPrimary,
+                        side: const BorderSide(color: Color(0xFFCBD5E1)),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
