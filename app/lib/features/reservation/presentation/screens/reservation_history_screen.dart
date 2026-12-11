@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -151,7 +151,7 @@ class _ReservationHistoryScreenState
                           return DataRow(
                             cells: [
                               DataCell(Text(r.reservationDate)),
-                              DataCell(Text('${r.batch.name} (${r.batch.startTime}â€“${r.batch.endTime})')),
+                              DataCell(Text('${r.batch.name} (${r.batch.startTime} - ${r.batch.endTime})')),
                               DataCell(Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -214,7 +214,7 @@ class _ReservationHistoryScreenState
             const SizedBox(height: 8),
             _LabelValueRow(
               label: 'Batch',
-              value: '${r.batch.name} (${r.batch.startTime}â€“${r.batch.endTime})',
+              value: '${r.batch.name} (${r.batch.startTime} - ${r.batch.endTime})',
             ),
             const SizedBox(height: 8),
             _LabelValueRow(
