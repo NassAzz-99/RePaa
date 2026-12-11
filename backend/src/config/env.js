@@ -5,7 +5,7 @@ export const env = {
   HOST: process.env.HOST || '0.0.0.0',
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: process.env.JWT_SECRET || 'change-me',
-  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
+  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '4h',
   PUBLIC_URL: process.env.PUBLIC_URL || 'http://localhost:3000',
   TZ: process.env.TZ || 'Asia/Jakarta',
 };
