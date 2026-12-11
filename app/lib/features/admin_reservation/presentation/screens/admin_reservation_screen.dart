@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -171,7 +171,7 @@ class _AdminReservationScreenState
                                   Text(r.vehicle.type, style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
                                 ],
                               )),
-                              DataCell(Text('${r.reservationDate} آ· ${r.batch.name} (${r.batch.startTime}â€“${r.batch.endTime})')),
+                              DataCell(Text('${r.reservationDate} | ${r.batch.name} (${r.batch.startTime} - ${r.batch.endTime})')),
                               DataCell(Text(r.purpose.length > 25 ? '${r.purpose.substring(0, 25)}...' : r.purpose)),
                               DataCell(_StatusBadge(status: r.status)),
                               DataCell(_buildAdminTableActionButtons(r)),
@@ -287,7 +287,7 @@ class _AdminReservationScreenState
             const SizedBox(height: 8),
             _AdminLabelValueRow(
               label: 'Tanggal dan Batch',
-              value: '${r.reservationDate} آ· ${r.batch.name} (${r.batch.startTime}â€“${r.batch.endTime})',
+              value: '${r.reservationDate} | ${r.batch.name} (${r.batch.startTime} - ${r.batch.endTime})',
             ),
             const SizedBox(height: 8),
             _AdminLabelValueRow(label: 'Jenis Kebutuhan', value: r.purpose),
