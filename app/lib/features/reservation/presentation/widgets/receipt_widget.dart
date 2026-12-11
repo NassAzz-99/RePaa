@@ -1,5 +1,5 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -46,6 +46,12 @@ Future<Uint8List> generateReceiptPdf(
     _           => PdfColors.grey700,
   };
 
+  pw.ImageProvider? logoImage;
+  try {
+    final data = await rootBundle.load('assets/images/logo_repaa.png');
+    logoImage = pw.MemoryImage(data.buffer.asUint8List());
+  } catch (_) {}
+
   doc.addPage(
     pw.Page(
       pageFormat: format,
@@ -65,25 +71,37 @@ Future<Uint8List> generateReceiptPdf(
               pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
-                  pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  pw.Row(
                     children: [
-                      pw.Text(
-                        'Struk Reservasi PAA',
-                        style: pw.TextStyle(
-                          font: boldFont,
-                          fontSize: 18,
-                          color: PdfColor.fromInt(0xFF1E3A8A),
+                      if (logoImage != null) ...[
+                        pw.ClipRRect(
+                          horizontalRadius: 6,
+                          verticalRadius: 6,
+                          child: pw.Image(logoImage, width: 36, height: 36),
                         ),
-                      ),
-                      pw.SizedBox(height: 4),
-                      pw.Text(
-                        'Peralatan Angkat & Angkut',
-                        style: pw.TextStyle(
-                          font: baseFont,
-                          fontSize: 12,
-                          color: PdfColors.grey700,
-                        ),
+                        pw.SizedBox(width: 10),
+                      ],
+                      pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(
+                            'Struk Reservasi PAA',
+                            style: pw.TextStyle(
+                              font: boldFont,
+                              fontSize: 18,
+                              color: PdfColor.fromInt(0xFF1E3A8A),
+                            ),
+                          ),
+                          pw.SizedBox(height: 4),
+                          pw.Text(
+                            'Peralatan Angkat & Angkut',
+                            style: pw.TextStyle(
+                              font: baseFont,
+                              fontSize: 12,
+                              color: PdfColors.grey700,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -415,10 +433,14 @@ class _ReceiptWidgetState extends State<ReceiptWidget> {
             // ── Header ────────────────────────────────────
             Row(
               children: [
-                const Icon(
-                  Icons.local_shipping_rounded,
-                  color: AppTheme.primaryColor,
-                  size: 32,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    'assets/images/logo_repaa.png',
+                    width: 36,
+                    height: 36,
+                    fit: BoxFit.cover,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 const Expanded(
