@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/user_model.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/network/dio_client.dart';
 import '../../../../core/services/storage_service.dart';
 
 // ── State ─────────────────────────────────────────────────
@@ -116,6 +117,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = const AuthState(status: AuthStatus.unauthenticated);
   }
 
+  Future<void> expireSession() async {
+    await _storage.clearAll();
+    state = const AuthState(
+      status: AuthStatus.unauthenticated,
+      errorMessage: 'Sesi login telah berakhir. Silakan masuk kembali.',
+    );
+  }
+
   Future<void> refreshUser() async {
     try {
       final user = await _repo.me();
@@ -139,8 +148,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
 /// Provider global auth – dipakai di seluruh app untuk cek status login dan role
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  return AuthNotifier(
+  final notifier = AuthNotifier(
     ref.watch(authRepositoryProvider),
     ref.watch(storageServiceProvider),
   );
+  ref.listen<int>(sessionExpiredProvider, (prev, next) {
+    if (next > 0) {
+      notifier.expireSession();
+    }
+  });
+  return notifier;
 });
