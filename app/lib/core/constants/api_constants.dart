@@ -9,7 +9,8 @@ class ApiConstants {
 
   static String get baseUrl {
     if (kIsWeb) {
-      return 'http://localhost:3000/api';
+      final host = Uri.base.host.isEmpty ? 'localhost' : Uri.base.host;
+      return 'http://$host:3000/api';
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
