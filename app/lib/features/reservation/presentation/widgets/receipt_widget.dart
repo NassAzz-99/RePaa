@@ -141,7 +141,7 @@ Future<Uint8List> generateReceiptPdf(
               _buildPdfRow('Tanggal', reservation.reservationDate, baseFont, boldFont),
               _buildPdfRow(
                 'Batch',
-                '${reservation.batch.name} (${reservation.batch.startTime}–${reservation.batch.endTime})',
+                '${reservation.batch.name} (${reservation.batch.startTime} - ${reservation.batch.endTime})',
                 baseFont,
                 boldFont,
               ),
@@ -483,7 +483,7 @@ class _ReceiptWidgetState extends State<ReceiptWidget> {
             _Row('Tanggal', r.reservationDate),
             _Row(
               'Batch',
-              '${r.batch.name} (${r.batch.startTime}–${r.batch.endTime})',
+              '${r.batch.name} (${r.batch.startTime} - ${r.batch.endTime})',
             ),
             _Row('Jenis Kebutuhan', r.purpose),
 
