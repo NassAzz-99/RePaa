@@ -84,6 +84,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
         errorMessage: e.message,
         fieldErrors: e.errors,
       );
+    } catch (e) {
+      state = state.copyWith(
+        status: AuthStatus.error,
+        errorMessage: 'Gagal masuk: $e',
+      );
     }
   }
 
@@ -108,6 +113,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
         status: AuthStatus.error,
         errorMessage: e.message,
         fieldErrors: e.errors,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        status: AuthStatus.error,
+        errorMessage: 'Gagal mendaftar: $e',
       );
     }
   }
