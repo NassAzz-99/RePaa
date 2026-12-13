@@ -40,6 +40,15 @@ Dio createDioClient(
         }
         return handler.next(options);
       },
+      onResponse: (response, handler) {
+        if (kIsWeb) {
+          final host = Uri.base.host;
+          if (host.isNotEmpty && host != 'localhost' && host != '127.0.0.1') {
+            response.data = _rewriteLocalhostUrls(response.data, host);
+          }
+        }
+        return handler.next(response);
+      },
       onError: (error, handler) async {
         final status = error.response?.statusCode;
         final path = error.requestOptions.path;
@@ -64,6 +73,25 @@ Dio createDioClient(
   );
 
   return dio;
+}
+
+dynamic _rewriteLocalhostUrls(dynamic data, String host) {
+  if (data is String) {
+    if (data.startsWith('http://localhost:3000/')) {
+      return data.replaceFirst('http://localhost:3000/', 'http://$host:3000/');
+    }
+    if (data.startsWith('http://127.0.0.1:3000/')) {
+      return data.replaceFirst('http://127.0.0.1:3000/', 'http://$host:3000/');
+    }
+    return data;
+  }
+  if (data is List) {
+    return data.map((e) => _rewriteLocalhostUrls(e, host)).toList();
+  }
+  if (data is Map) {
+    return data.map((k, v) => MapEntry(k, _rewriteLocalhostUrls(v, host)));
+  }
+  return data;
 }
 
 /// Provider Dio global – seluruh app memakai instance ini.
