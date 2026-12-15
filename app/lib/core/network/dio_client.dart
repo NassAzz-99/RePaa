@@ -89,7 +89,10 @@ dynamic _rewriteLocalhostUrls(dynamic data, String host) {
     return data.map((e) => _rewriteLocalhostUrls(e, host)).toList();
   }
   if (data is Map) {
-    return data.map((k, v) => MapEntry(k, _rewriteLocalhostUrls(v, host)));
+    return <String, dynamic>{
+      for (final entry in data.entries)
+        entry.key.toString(): _rewriteLocalhostUrls(entry.value, host),
+    };
   }
   return data;
 }
